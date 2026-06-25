@@ -18,8 +18,8 @@ const STATS = [
 
 export default function PostCard({ post, index, onDelete }: Props) {
   return (
-    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 flex gap-3">
-      <div className="flex flex-col items-center gap-2 pt-0.5">
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 flex gap-3 text-sm">
+      <div className="flex flex-col items-center gap-2 pt-0.5 min-w-[3rem]">
         <span className="text-xs font-semibold text-[var(--muted)] w-7 text-center">
           #{index + 1}
         </span>

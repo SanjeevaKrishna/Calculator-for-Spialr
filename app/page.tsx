@@ -10,8 +10,8 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("analytics");
 
   return (
-    <div className="min-h-dvh flex flex-col max-w-md mx-auto">
-      <header className="sticky top-0 z-10 bg-[var(--bg)] border-b border-[var(--border)] px-4 pt-4 pb-0">
+    <div className="min-h-dvh flex flex-col w-full max-w-screen-2xl mx-auto px-4 sm:px-6">
+      <header className="sticky top-0 z-10 bg-[var(--bg)] border-b border-[var(--border)] px-4 pt-4 pb-0 sm:px-0">
         <div className="flex items-baseline gap-2 mb-4">
           <h1 className="text-xl font-bold ig-text">InstaAnalytics</h1>
           <span className="text-xs text-[var(--muted)]">by Sanju</span>
