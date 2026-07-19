@@ -1,4 +1,4 @@
-export type PostType = "reel" | "photo";
+export type PostType = "reel_views" | "reel_stats" | "photo";
 
 export interface Post {
   id: string;
@@ -23,11 +23,13 @@ export interface FormState {
 }
 
 export interface Totals {
-  views: number;
-  likes: number;
-  comments: number;
-  reposts: number;
-  shares: number;
-  reels: number;
-  photos: number;
+  reelViews: number;
+  reelLikes: number;
+  photoLikes: number;
+  combinedComments: number;
+  combinedReposts: number;
+  combinedShares: number;
+  reelViewsCount: number;
+  reelStatsCount: number;
+  photosCount: number;
 }

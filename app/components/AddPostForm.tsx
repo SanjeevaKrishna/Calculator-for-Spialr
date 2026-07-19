@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { FormState, PostType } from "../types";
 import FieldInput from "./FieldInput";
 import { Plus } from "lucide-react";
@@ -12,11 +12,11 @@ interface Props {
 }
 
 const FIELDS = [
-  { key: "views" as const, label: "Views", icon: "👁️", reelOnly: true },
-  { key: "likes" as const, label: "Likes", icon: "❤️" },
-  { key: "comments" as const, label: "Comments", icon: "💬" },
-  { key: "reposts" as const, label: "Reposts", icon: "🔁" },
-  { key: "shares" as const, label: "Shares", icon: "📤" },
+  { key: "views" as const, label: "Views", icon: "👁️", types: ["reel_views"] },
+  { key: "likes" as const, label: "Likes", icon: "❤️", types: ["reel_stats", "photo"] },
+  { key: "comments" as const, label: "Comments", icon: "💬", types: ["reel_stats", "photo"] },
+  { key: "reposts" as const, label: "Reposts", icon: "🔁", types: ["reel_stats", "photo"] },
+  { key: "shares" as const, label: "Shares", icon: "📤", types: ["reel_stats", "photo"] },
 ];
 
 export default function AddPostForm({ form, postNumber, onChange, onAdd }: Props) {
@@ -26,11 +26,17 @@ export default function AddPostForm({ form, postNumber, onChange, onAdd }: Props
   const setMult = (k: string, m: number) =>
     onChange({ ...form, mults: { ...form.mults, [k]: m } });
 
-  const activeFields = FIELDS.filter(f => !f.reelOnly || form.type === "reel");
-  const labelRef = useRef<HTMLInputElement | null>(null);
+  const activeFields = FIELDS.filter(f => f.types.includes(form.type));
   const fieldRefs = useRef<Array<HTMLInputElement | null>>([]);
   const multFirstRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const addButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      fieldRefs.current[0]?.focus();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [postNumber, form.type]);
 
   const focusFirstFieldMult = () => {
     multFirstRefs.current[0]?.focus();
@@ -48,48 +54,11 @@ export default function AddPostForm({ form, postNumber, onChange, onAdd }: Props
       onSubmit={(e) => { e.preventDefault(); onAdd(); }}
       className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-4"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
         <span className="text-sm font-semibold text-[var(--muted)]">
           Add post #{postNumber}
         </span>
-        <div className="flex gap-2">
-          {(["reel", "photo"] as PostType[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={form.type === t}
-              aria-label={t === "reel" ? "Select Reel" : "Select Photo"}
-              onClick={() => set("type", t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all btn-scale focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ig-pink)]
-                ${form.type === t
-                  ? "ig-gradient text-white"
-                  : "bg-[var(--surface2)] text-[var(--muted)] border border-[var(--border)]"}`}
-            >
-              {t === "reel" ? "▶ Reel" : "🖼 Photo"}
-            </button>
-          ))}
-        </div>
       </div>
-
-      <input
-        ref={labelRef}
-        type="text"
-        placeholder="Post label (optional, e.g. 'Beach reel Dec 2024')"
-        value={form.label}
-        onChange={(e) => set("label", e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            onAdd();
-          }
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            focusFirstFieldMult();
-          }
-        }}
-        className="h-14 px-5 rounded-3xl bg-[var(--surface2)] border border-[var(--border)]
-          text-white text-lg placeholder:text-[var(--muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ig-pink)] transition-colors"
-      />
 
       <div className="grid grid-cols-1 gap-3">
         {activeFields.map((f, i) => (
@@ -110,8 +79,6 @@ export default function AddPostForm({ form, postNumber, onChange, onAdd }: Props
             onArrowUp={() => {
               if (i > 0) {
                 multFirstRefs.current[i - 1]?.focus() ?? fieldRefs.current[i - 1]?.focus();
-              } else {
-                labelRef.current?.focus();
               }
             }}
             onMultArrowDown={() => {

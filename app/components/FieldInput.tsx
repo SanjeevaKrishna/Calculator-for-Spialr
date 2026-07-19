@@ -47,11 +47,20 @@ export default function FieldInput({
               e.preventDefault();
               onEnter?.();
             }
-            if (e.key === "ArrowDown") {
+            const key = e.key.toLowerCase();
+            if (e.key === "ArrowDown" || key === "s") {
               e.preventDefault();
               onArrowDown?.();
             }
-            if (e.key === "ArrowUp") {
+            if (e.key === "ArrowUp" || key === "w") {
+              e.preventDefault();
+              onArrowUp?.();
+            }
+            if (key === "d") {
+              e.preventDefault();
+              onArrowDown?.();
+            }
+            if (key === "a") {
               e.preventDefault();
               onArrowUp?.();
             }

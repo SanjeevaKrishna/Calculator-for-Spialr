@@ -27,24 +27,39 @@ export default function KmbToggle({ value, onChange, firstButtonRef, onArrowDown
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (e.key === "ArrowDown") {
+    const key = e.key.toLowerCase();
+    if (e.key === "ArrowDown" || key === "s") {
       e.preventDefault();
       onArrowDown?.();
       return;
     }
-    if (e.key === "ArrowUp") {
+    if (e.key === "ArrowUp" || key === "w") {
       e.preventDefault();
       onArrowUp?.();
       return;
     }
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    
+    if (e.key === "ArrowRight" || key === "d") {
+      e.preventDefault();
+      if (index === OPTS.length - 1) {
+        onArrowDown?.();
+      } else {
+        onChange(OPTS[index + 1].val);
+        focusIndex(index + 1);
+      }
+      return;
+    }
 
-    e.preventDefault();
-    const nextIndex = e.key === "ArrowRight"
-      ? (index + 1) % OPTS.length
-      : (index - 1 + OPTS.length) % OPTS.length;
-    onChange(OPTS[nextIndex].val);
-    focusIndex(nextIndex);
+    if (e.key === "ArrowLeft" || key === "a") {
+      e.preventDefault();
+      if (index === 0) {
+        onArrowUp?.();
+      } else {
+        onChange(OPTS[index - 1].val);
+        focusIndex(index - 1);
+      }
+      return;
+    }
   };
 
   return (
